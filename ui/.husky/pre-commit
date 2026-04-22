@@ -1,9 +1,7 @@
 #!/usr/bin/env sh
 # .husky/pre-commit
 
-. "$(dirname -- "$0")/_/husky.sh"
-
 echo "Running pre-commit checks on staged files..."
-npx lint-staged --no-stash
+cd ui && npx lint-staged --no-stash
 
 echo "Pre-commit checks passed."

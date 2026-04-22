@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+set -e
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACM)
+
+UI_CHANGED=$(echo "$STAGED" | grep '^ui/' || true)
+API_CHANGED=$(echo "$STAGED" | grep '^api/' || true)
+
+# ── Angular — delegate to Husky ──────────────────────────────
+if [ -n "$UI_CHANGED" ]; then
+  echo "── Angular changes detected — calling Husky ──"
+
+  # Call Husky's pre-commit script directly as a subprocess
+  sh ui/.husky/pre-commit
+
+fi
+
+# ── Spring Boot — delegate to Maven hook script ──────────────
+if [ -n "$API_CHANGED" ]; then
+  echo "── Spring Boot changes detected ──"
+  sh api/scripts/git/hooks/pre-commit-api.sh
+fi
+
+if [ -z "$UI_CHANGED" ] && [ -z "$API_CHANGED" ]; then
+  echo "No project files staged — skipping checks."
+fi
